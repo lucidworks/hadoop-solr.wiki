@@ -1,4 +1,4 @@
-*link:TestedDistros.asciidoc[Tested Distributions]
+*link:TestedDistros.asciidoc[Tested Distributions]*
 
 *Job Jar Arguments*
 
