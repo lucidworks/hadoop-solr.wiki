@@ -1,7 +1,0 @@
-*[[TestedDistros|Tested Distributions]]*
-
-*Job Jar Arguments*
-
-** [[SystemArguments|System Arguments]]
-** [[IngestMappers|Ingest Mappers]]
-** [[KeyValuePairArguments.asciidoc|Key-Value Pair Arguments]]
