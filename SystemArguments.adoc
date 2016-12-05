@@ -1,0 +1,23 @@
+= System Arguments
+
+System or Mapper-specific arguments, defined with a pattern of `-Dargument=value`, are supplied after the class name. In many cases, the arguments chosen depend on the ingest mapper chosen. The ingest mapper will be defined later in the argument string.
+
+Ingest Behavior Arguments::
+`-Dlww.commit.on.close`:::
+Defines if a commit should be done when the connection to Solr is complete. Commits in Solr flush documents to disk instead of holding them in memory. A commit is required for the documents to be searchable. There are settings in Solr to perform automatic commits when the queue grows to a certain size (see https://cwiki.apache.org/confluence/display/solr/UpdateHandlers+in+SolrConfig[UpdateHandlers in SolrConfig] in the Apache Solr Reference Guide for more on commits).
++
+_Default_: false.  _Required_: No.
+
+`-Dadd.subdirectories`:::
+If true, the exploration of a folder will be recursive, meaning it will look for subdirectories to traverse for documents.
++
+_Default_: false. _Required_: No.
+
+`-Dlw.tika.process`:::
+If true, Apache Tika will be used to parse files. This is most commonly needed when using the DirectoryIngestMapper or the ZipIngestMapper.
++
+_Default_: false. _Required_: No.
+
+WARNING: If `-Dlw.tika.process` is set to true, the `{packageUser}-hadoop-tika-{connectorVersion}.jar` (including the path, if necessary) should be added to the job arguments with `-libjars` argument.
+
+In addition to these arguments, any arguments for the ingest mapper being used to parse documents should also be defined.

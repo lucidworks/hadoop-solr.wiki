@@ -1,0 +1,180 @@
+= Ingest Mappers and Arguments
+
+Ingest mappers in the job jar parse documents and prepare them for indexing to Solr.
+
+When configuring the arguments for the job, selection of the correct ingest mapper is key to successful indexing of documents. In some cases, the choice of ingest mapper will determine the arguments you need to provide to the job jar.
+
+The ingest mapper choice is passed to the job jar with the `-cls` argument. Available job jar arguments are described in detail in the section <<Job Jar Arguments>> below.
+
+There are several supported ingest mappers, described in detail below.
+
+=== CSV Ingest Mapper
+This ingest mapper allows you to index files in CSV format. The class to use with the `-cls` argument is `com.lucidworks.hadoop.ingest.CSVIngestMapper`.
+
+There are several additional arguments that can be supplied when using this ingest mapper. These are described in detail in the section <<csv,CSV Ingest Mapper Arguments>>. For reference, these are the additional arguments:
+
+* `csvDelimiter`: the character that is used to separate values for different fields.
+* `csvFieldMapping`: define default field mapping from column names to Solr fields.
+* `csvFirstLineComment`: declare that the first line of the document is a comment.
+* `idField`: the column to be used as the document ID.
+* `csvStrategy`: the format of the CSV file.
+
+_Supports_: TextInputFormat documents.
+
+`-DcsvDelimiter`:::
+This is the file delimiter for CSV content.
++
+_Default_: , (comma). _Required_: No.
+
+`-DcsvFieldMapping`:::
+This defines how to map columns in a CSV file to fields in Solr, in the format of `0=id`. The key is a zero-based column number (the first column is always "0", the second column is "1", etc.), and the value is the name of the field to use to store the value in Solr. If this is not set, column 0 is used as the id, unless there is a column named 'id'. See the `-DidField` argument below for more on the ID field rules.
++
+_Default_: none. _Required_: No.
+
+`-DcsvFirstLineComment`:::
+If true, the first line in a CSV file will be interpreted as a comment out and will not be indexed.
++
+_Default_: false. _Required_: No.
+
+`-DcsvStrategy`:::
+Defines the format of a CSV file. Three formats are supported:
++
+* default: a CSV file that adheres to the http://tools.ietf.org/html/rfc4180[RFC-4180] standard.
+* excel: a CSV file exported from Microsoft Excel. This commonly uses a comma (,) as the field delimiter.
+* tdf: a tab-delimited CSV file. If you use the tdf strategy, you do not need to override the delimiter with the `-DcsvDelimiter` argument.
++
+_Default_: default. _Required_: No.
+
+`-DidField`:::
+The column to be used as an ID. The field name used is the name after any mapping that occurs as a result of the `-DcsvFieldMapping` argument. If there is a column named 'id' and it is different from the field named with this property, you will get an error because you have defined two IDs and IDs must be unique.
++
+This argument is not required when using the CSV Ingest Mapper, but is required when using the SolrXML Ingest Mapper.
++
+_Default_: `none`. _Required_: No.
+
+=== Directory Ingest Mapper
+This ingest mapper allows you to index documents found in a defined directory. The class to use with the `-cls` argument is `com.lucidworks.hadoop.ingest.DirectoryIngestMapper`.
+
+There are no special arguments for this ingest mapper.
+
+When using this ingest mapper, you may want to also use Apache Tika to parse the files. See the `-Dlw.tika.process` parameter below for details on how to flag the job to use Apache Tika and add the required .jar.
+
+=== Grok Ingest Mapper
+This ingest mapper allows you to index log files based on a Logstash configuration file. The class to use with the `-cls` argument is `com.lucidworks.hadoop.ingest.GrokIngestMapper`.
+
+LogStash filters such as grok, kv, date, etc., and grok patterns such as ID and WORD are supported. More information about Grok is available at http://logstash.net/docs/1.4.0/filters/grok.
+
+During processing, any input and output statements in the configuration file will be ignored. The input will always be HDFS and the output will always be Solr.
+
+There is one additional argument for this ingest mapper, `grok.uri`, which defines the location of the Logstash configuration file, in either the local filesystem or HDFS. More details are in the section <<grok,Grok Ingest Mapper Arguments>>.
+
+_Supports_: TextInputFormat documents.
+
+`-Dgrok.uri`:::
+The path to a Logstash configuration file, which can be in the local
+filesystem (`\file:///path/logStash.conf`) or in HDFS (`hdfs://path/logStash.conf`).
++
+_Default_: none. _Required_: No.
+
+=== RegEx Ingest Mapper
+This ingest mapper allows definition of a regular expression that is used on the incoming file to extract content. The class to use with the `-cls` argument is `com.lucidworks.hadoop.ingest.RegexIngestMapper`.
+
+The ingest mapper expects that the key and value produced by the InputFormat are both Writable. The regular expression is only applied to the value.
+
+There are three additional arguments that can be supplied with this ingest mapper, described in detail in the section <<regex, Regular Expression Ingest Mapper Arguments>>. For reference, these additional properties are:
+
+* `com.lucidworks.hadoop.ingest.RegexIngestMapper.regex`: define a regular expression.
+* `com.lucidworks.hadoop.ingest.RegexIngestMapper.groups_to_fields`: map fields between regex capture groups and field names.
+* `com.lucidworks.hadoop.ingest.RegexIngestMapper.match`: use Java's `match` method instead of `find`.
+
+`-Dcom.lucidworks.hadoop.ingest.RegexIngestMapper.regex`:::
+A Java Pattern compliant Regex. See http://docs.oracle.com/javase/6/docs/api/java/util/regex/Pattern.html[Pattern Javadocs] for more details. This property cannot be null or empty.
++
+_Default_: none. _Required_: No.
+
+`-Dcom.lucidworks.hadoop.ingest.RegexIngestMapper.groups_to_fields`:::
+A comma-separated mapping (such as `key=value,key=value,...`) between regular expression capturing groups and field names. The key must be an integer and the value must be a String. For instance, 0=body,1=text. Any capturing group not represented in the map will not be added to the document.
++
+_Default_: none. _Required_: No.
+
+`-Dcom.lucidworks.hadoop.ingest.RegexIngestMapper.match`:::
+If true, the mapper will use Java's  http://docs.oracle.com/javase/6/docs/api/java/util/regex/Matcher.html[Matcher class] `matches` method instead of the `find` method. This will require the regex to match  the entire string instead of part of the string.
++
+_Default_: none. _Required_: No.
+
+=== SequenceFile Ingest Mapper
+This ingest mapper allows you to index a SequenceFile. The class to use with the `-cls` argument is `com.lucidworks.hadoop.ingest.SequenceFileIngestMapper`.
+
+If the type for the value of the key/value pair is "text", the string will be used, otherwise the raw bytes will be written.
+
+There are no special arguments for this ingest mapper.
+
+_Supports_: SequenceFileInputFormat documents.
+
+=== SolrXML Ingest Mapper
+This ingest mapper allows you to index a file in SolrXML format. The class to use with the `-cls` argument is `com.lucidworks.hadoop.ingest.SolrXMLIngestMapper`.
+
+The file should be in a SequenceFileInputFormat, where the key is any Writable and the value is text in SolrXML format. The default `inputFormat` of SequenceFileInputFormat can be overridden if required.
+
+This mapper requires that the `idField` parameter be set when creating the workflow job. For more details, see the section <<solr,SolrXML Ingest Mapper Arguments>>.
+
+Only "add" commands in the SolrXML will be processed. All other commands will be ignored.
+
+_Supports_: SequenceFileInputFormat documents.
+
+`-DidField`:::
+The field in the XML document to be used as a unique document ID in the index.
++
+This argument is required when using the SolrXML Ingest Mapper, but not required when using the CSV Ingest Mapper.
++
+_Default_: `none`. _Required_: Yes.
+
+=== XML Ingest Mapper
+This ingest mapper allows you to index a file inXML format. The class to use with the `-cls` argument is `com.lucidworks.hadoop.ingest.XMLIngestMapper`.
+
+_Supports_: XMLInputFormat documents.
+
+`-Dlww.xslt`:::
+The path in HDFS to a XSLT configuration file.
++
+_Default_: `none`. _Required_: No.
+
+`-Dlww.xml.docXPathExpr`:::
+XML XPath expressions for the document document.
++
+_Default_: `\`. _Required_: Yes.
+
+`-Dlww.xml.idXPathExpr`:::
+XML XPath expressions for the document id.
++
+_Default_: `none`. _Required_: No.
+
+`-Dww.xml.includeParentAttrsPrefix`:::
+Pull parent node attributes by adding a prefix, if desired.
++
+_Default_: `none`. _Required_: No.
+
+`-Dlww.xml.start`:::
+The start key tag from the XML.
++
+_Default_: `none`. _Required_: Yes.
+
+`-Dlww.xml.end`:::
+The end key tag from the XML.
++
+_Default_: `none`. _Required_: Yes.
+
+
+=== WARC Ingest Mapper
+This ingest mapper allows you to index web archive (`.warc`) files in WarcFileInputFormat. The class to use with the `-cls` argument is `com.lucidworks.hadoop.ingest.WarcIngestMapper`.
+
+There are no special arguments for this ingest mapper.
+
+_Supports_: WarcFileInputFormat documents.
+
+=== Zip Ingest Mapper
+This ingest mapper allows you to index documents contained in `.zip` files. The class to use with the `-cls` argument is `com.lucidworks.hadoop.ingest.ZipIngestMapper`.
+
+There are no special arguments for this ingest mapper. However, when using this ingest mapper, you may want to also use Apache Tika to parse the files found in `.zip` archives. See the `-Dlw.tika.process` parameter in <<wiki>> for details on how to flag the job to use Apache Tika and add the required .jar.
+
+_Supports_: ZipFileInputFormat documents.

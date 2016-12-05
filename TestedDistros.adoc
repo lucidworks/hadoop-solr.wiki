@@ -1,0 +1,18 @@
+= Tested Hadoop Distributions
+
+The job jar has been tested with the following Hadoop distributions:
+
+* Apache Hadoop
+** 2.4.x through 2.7.x
+* Hortonworks
+** HDP 2.3.x, 2.4.x, and 2.5.x (Hadoop 2.7.x)
+** HDP 2.2.x (Hadoop 2.6.x)
+** HDP 2.1.x (Hadoop 2.4.x)
+* MapR
+** MapR 5.0, 5.1 (Hadoop 2.7.x)
+** MapR 4.0.1 (Hadoop 2.4.x)
+* Cloudera
+** CDH 5.4, CDH 5.8 (Hadoop 2.6.x)
+** CDH 5.3 (Hadoop 2.5.x)
+
+We expect the job jar to work successfully with any distribution that uses Hadoop 2.4 and higher, so we have not systematically tested every single minor release from the main Hadoop platform distributions.
