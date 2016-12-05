@@ -1,4 +1,4 @@
-*[[Tested Distributions|TestedDistros]]*
+[[Tested Distributions|TestedDistros]]
 
 **Job Jar Arguments**
 
