@@ -34,6 +34,10 @@ _Default_: none. _Required_: No.
 `-DcsvFirstLineComment`:::
 If true, the first line in a CSV file will be interpreted as a comment out and will not be indexed.
 +
+If the first line of your CSV file includes field names in the first row, you should set this parameter to `true` to avoid indexing the column names themselves as a row of data. This will avoid indexing errors about mismatched field types. For example, if you have a field "price" that is defined as a float field type, when the column name row is indexed, Solr will try to insert the word "price" into the field, which will throw an error because "price" is not a valid float value.
++
+To ensure proper field name mappings, use the `-DcsvFieldMapping` parameter.
++
 _Default_: false. _Required_: No.
 
 `-DcsvStrategy`:::
